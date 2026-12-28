@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>الجرد اليومي</title>
+<meta name="author" content="ADEL OSAMA">
+<meta name="copyright" content="© ADEL OSAMA">
+<meta name="description" content="نظام الجرد اليومي، تصميم وتنفيذ ADEL OSAMA">
+<title>الجرد اليومي | ADEL OSAMA</title>
 <style>
 :root{--bg:#eef2f1;--card:#fff;--ink:#14302e;--mute:#5c716f;--line:#d5dfdd;--main:#0b6b62;--on:#fff;--due:#a85a00;--bad:#b3261e;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1d1c;--card:#172927;--ink:#e6f0ee;--mute:#9bb3b0;--line:#2c4441;--main:#4fc3b4;--on:#062a26;--due:#f2ae52;--bad:#ff8a80;color-scheme:dark}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1d1c;--card:#172927;--ink:#e6f0ee;--mute:#9bb3b0;--line:#2c4441;--main:#4fc3b4;--on:#062a26;--due:#f2ae52;--bad:#ff8a80;color-scheme:dark}}
 *{box-sizing:border-box;margin:0}
 body{font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 .wrap{max-width:760px;margin:auto;padding:12px}
@@ -41,26 +44,37 @@ label{display:block;margin-top:10px;font-weight:600;font-size:.9rem}
 #toast{position:fixed;top:10px;inset-inline:0;margin:auto;width:fit-content;background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:30px;display:none;z-index:9}
 .nums{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.9rem}.diff{color:var(--bad)}
 #auth{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#note{margin-top:8px;color:var(--due);font-weight:600}#toast.bad{background:var(--bad);color:var(--bg)}#toast{max-width:92%;text-align:center}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{--bg:#0f1d1c;--card:#172927;--ink:#e6f0ee;--mute:#9bb3b0;--line:#2c4441;--main:#4fc3b4;--on:#062a26;--due:#f2ae52;--bad:#ff8a80;color-scheme:dark}
+[hidden]{display:none!important}.brand{color:var(--main);font-weight:700;letter-spacing:.06em}
+.stats{display:flex}.stats div{flex:1;background:var(--card);text-align:center;font-size:.75rem;padding:8px 2px}
+.filters{flex-wrap:wrap}.filters input[type=search]{flex:1 1 100%}.filters select,.filters label{flex:1;width:auto;margin:0}#dates{display:flex;gap:8px;width:100%}
+.chk{display:flex;gap:10px;align-items:center}.chk input{width:22px;min-height:22px}
+footer{text-align:center;margin-top:24px;color:var(--mute)}#gate{max-width:360px;margin:32px auto}#gate button{width:100%;margin-top:14px}
+#report{display:none}@media print{body{background:#fff;color:#000;padding:0}.wrap,nav,dialog,#toast{display:none!important}#report{display:block}table{width:100%;border-collapse:collapse;font-size:10pt}td,th{border:1px solid #999;padding:3px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>الجرد اليومي</h1><div id="auth"></div></header>
+<header><div><h1>الجرد اليومي</h1><small>تصميم وتنفيذ <bdi class="brand">ADEL OSAMA</bdi></small></div><div id="auth"></div></header>
 <p id="note" role="status" hidden></p>
+<div id="gate"><form id="login"><h2>تسجيل الدخول</h2><label>البريد الإلكتروني<input id="em" type="email" dir="ltr" autocomplete="username" required></label><label>كلمة المرور<input id="pw" type="password" dir="ltr" autocomplete="current-password" required></label><button class="pri">دخول</button></form></div>
+<div id="app" hidden>
 <div class="seg" id="wh"></div>
 <div class="stats" id="stats"></div>
-<div class="filters"><input id="q" type="search" placeholder="ابحث بالاسم أو المسلسل (م)"><select id="cat" aria-label="القسم"></select></div>
+<div class="filters"><input id="q" type="search" placeholder="ابحث بالاسم أو المسلسل (م)"><select id="cat" aria-label="القسم"></select><select id="st" aria-label="حالة الفرق"><option value="">كل الحالات</option><option value="ok">مطابق</option><option value="neg">عجز</option><option value="pos">زيادة</option><option value="none">لم يُجرد أبداً</option></select><div id="dates"><label>من تاريخ<input id="from" type="date"></label><label>إلى تاريخ<input id="to" type="date"></label></div></div>
 <main id="list"></main>
+</div>
+<footer>© <bdi class="brand">ADEL OSAMA</bdi>، جميع الحقوق محفوظة<br><button data-a="about">عن النظام</button></footer>
 </div>
 <nav id="nav"></nav>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
+<div id="report"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const CATALOG=[[1,"كوب ايس كريم 4 اونز PET",0],[2,"كوب ايس كريم 5 اونز PET",0],[3,"كوب ايس كريم 7 اونز PET",0],[4,"كوب ايس كريم 8 اونز PET",0],[5,"كوب 10 اونز PET",0],[6,"كوب 12 اونز PET",0],[7,"كوب 14 اونز PET",0],[8,"كوب 16 اونز PET",0],[9,"كوب 18 اونز PET",0],[10,"كوب 20 اونز PET",0],[11,"كوب ايس كريم  صن داي PET",0],[12,"كوب 14 اونز PET SP",0],[13,"كوب 16 اونز PET SP",0],[14,"كوب 18 اونز PET SP",0],[15,"كوب 20 اونز PET SP",0],[16,"غطاء بومبية بقطع 92 PET",1],[17,"غطاء كونو مستدير PET",1],[18,"غطاء بومبية (Without Hole Punch) 92 PET",1],[19,"غطاء بومبية بقطع 90 مطبوع PET",1],[20,"غطاء بومبية بقطع 90 سادة PET",1],[21,"غطاء بومبية (Without Hole Punch) 90 PET",1],[22,"غطاء مسطح بقطع 92 PET",1],[23,"غطاء مسطح مصمط 92 PET",1],[24,"غطاء مسطح بقطع ساده 90 PET",1],[25,"غطاء مسطح بقطع مطبوع 90 PET",1],[26,"غطاء مسطح بقطع 90 Plain PET",1],[27,"غطاء مسطح 92 PET Plain",1],[28,"كوب تورنيدو ( تركي) 8 اونز PET",0],[29,"كوب تورنيدو (تركي) 10 اونز PET",0],[30,"كوب تورنيدو (تركي) 12 اونز PET",0],[31,"غطاء هاف دوم 82 ( تركى ) PET",1],[32,"غطاء دوم كامل 82 ( تركى ) PET",1],[33,"غطاء مسطح 82 ( تركى ) PET",1],[34,"كوب سمارت 10 اونز PET",0],[35,"كوب سمارت 12 اونز PET",0],[36,"كوب سمارت 14 اونز PET",0],[37,"كوب سمارت 16 اونز PET",0],[38,"كوب سمارت 12 اونز PET SP",0],[39,"كوب سمارت 14 اونز PET SP",0],[40,"كوب سمارت 16 اونز PET SP",0],[41,"كوب يوشيب 12 اونز PET",0],[42,"كوب يوشيب 14 اونز PET",0],[43,"كوب يوشيب 16 اونز PET",0],[44,"كوب يوشيب 18 اونز PET",0],[45,"كوب يوشيب لوتس 14 اونز PET",0],[46,"كوب يوشيب لوتس 16 اونز PET",0],[47,"غطاء كوب يوشيب شفاف PET",1],[48,"غطاء كوب يوشيب اسود PET",1],[49,"كوب مربع 4 اونز PET",0],[50,"كوب مربع 6 اونز PET",0],[51,"كوب مربع 10 اونز PET",0],[52,"كوب مربع 4 اونز PP",0],[53,"كوب مربع 6 اونز PP",0],[54,"كوب مربع 10 اونز PP",0],[55,"غطاء كوب مربع بومبية PET",1],[56,"غطاء كوب مربع مسطح PET",1],[57,"غطاء ستروليس (Strawless) 90 PET",1],[58,"كوب 5 اونز ساخن / بارد ابيض PS",0],[59,"كوب 7 اونز ساخن / بارد ابيض PS",0],[60,"كوب 8 اونز ساخن / بارد ابيض PS",0],[61,"كوب 9 اونز ساخن / بارد ابيض PS",0],[62,"كوب تورنيدو (تركى) 8 اونز PP",0],[63,"كوب تورنيدو (تركى) ابيض 8 اونز PP",0],[64,"كوب تورنيدو (تركى) اسود 8 اونز PP",0],[65,"كوب تورنيدو (تركى) ابيض × اسود 8 اونز PP",0],[66,"كوب تورنيدو (تركي ) 10 اونز PP",0],[67,"كوب تورنيدو (تركي ) 12 اونز PP",0],[68,"غطاء مسطح مصمط 82 ( تركى ) PP",1],[69,"غطاء مسطح بقطع 82 ( تركى ) PP",1],[70,"كوب مربع أبيض يوبليس (Yopo Cup) PP",0],[71,"كوب زبادي 150 جرام PP",0],[72,"كوب زبادي 150 جرام جريكو PP",0],[73,"كوب زبادي 150 جرام يوبليس PP",0],[74,"كوب زبادي 170 جرام PP",0],[75,"كوب زبادي 180 جرام PP",0],[76,"كوب زبادى 180 جرام مزارع دينا PP",0],[77,"كوب ايس كريم 160 جرام PP",0],[78,"غطاء كوب زبادي بومبية 95 PET",1],[79,"غطاء كوب زبادي مسطح 95 PET",1],[80,"كوب ربل شفاف 150 مل PP",0],[81,"كوب ربل ابيض 160 مل PP",0],[82,"كوب ربل ابيض 180 مل PP",0],[83,"كوب ربل شفاف 160 مل  PP",0],[84,"كوب ربل شفاف 160 مل (تصدير) PP",0],[85,"كوب ربل شفاف 180 مل  PP",0],[86,"كوب ربل شفاف 180 مل (تصدير) PP",0],[87,"كوب ربل ابيض تصدير 180 مل PP",0],[88,"كوب ربل شفاف 200 مل PP",0],[89,"كوب ربل شفاف 250 مل PP",0],[90,"كوب ربل شفاف 200 مل (بينجو) PP",0],[91,"كوب ربل شفاف 200 مل (ماي كب) PP",0],[92,"كوب ربل شفاف 200 مل (ميدلايف) PP",0],[93,"كوب ربل شفاف 7 اونز (بلوسكاي) PP",0],[94,"كوب ربل شفاف 7 اونز (سوبر) PP",0],[95,"كوب ربل شفاف 7 اونز (سيرتو) PP",0],[96,"كوب ربل شفاف 7 اونز (Best) PP",0],[97,"كوب ربل شفاف 180 مل (رمضان كريم) PP",0],[98,"كوب ربل شفاف 180 مل (Kiwi) PP",0],[99,"كوب شوب شفاف 200 مل PP",0],[100,"كوب شوب شفاف 250 مل PP",0],[101,"عبوة صوص 1.5  اونز  PET",2],[102,"عبوة صوص 2  اونز  PET",2],[103,"عبوه صوص 2  اونز اسود PET",2],[104,"عبوة صوص 3  اونز  PET",2],[105,"عبوه صوص 3  اونز  اسود PET",2],[106,"عبوة صوص 4  اونز  PET",2],[107,"عبوه صوص 4  اونز اسود PET",2],[108,"غطاء صوص بومبيه 73 PET",1],[109,"غطاء صوص  مسطح 73 PET",1],[110,"عبوه صوص مستديرة PET 30 cc",2],[111,"عبوه صوص مستديره PET 40 cc",2],[112,"عبوه صوص مستديره اسود PET 40 cc",2],[113,"غطاء   عبوة صوص مستديرة  PET 30/40cc",1],[114,"عبوة مفصلية مستديرة سمارت 180 مل PET",2],[115,"عبوة مفصلية مستديرة سمارت 1000 مل PET",2],[116,"عبوة مفصلية مستديرة 150 مل PET",2],[117,"عبوة مفصلية مستديرة 180 مل PET",2],[118,"عبوة مفصلية مستديرة 250 مل PET",2],[119,"عبوة مفصلية مستديرة 360 مل PET",2],[120,"عبوة مفصلية مستديرة 500 مل PET",2],[121,"عبوة مفصلية مستديرة 750 مل PET",2],[122,"عبوه مفصلية مستديرة 1000 مل PET",2],[123,"عبوه مفصلية مستديرة لوتس 1000 مل PET",2],[124,"عبوة مفصلية مربعة 100 مل (SP) PET",2],[125,"عبوة مفصلية مربعة 100 مل (3 اونز) PET",2],[126,"عبوة مفصلية مربعة 150 مل (4 اونز) PET",2],[127,"عبوة مفصلية مربعة 250 مل (6 اونز) PET",2],[128,"عبوة مفصلية مربعة 350 مل (8 اونز) PET",2],[129,"عبوه مفصليه مربعة 1000 مل PET",2],[130,"عبوه مفصليه مربعة 1250 مل PET",2],[131,"عبوه مفصليه مربعة 1500 مل PET",2],[132,"عبوه مفصليه مربعة 2000 مل  PET",2],[133,"عبوه مفصليه مربعة 2000 مل غطاء دوم PET",2],[134,"عبوة مفصلي مربع 100 مل PP",2],[135,"عبوة مفصلي مربع 150 مل PP",2],[136,"عبوة مفصلي مربع 250 مل PP",2],[137,"عبوة مفصلية مستطيلة 4 اونز PET",2],[138,"عبوة مفصلية مستطيلة 8 اونز PET",2],[139,"عبوة مفصليه مستطيلة 10 اونز PET",2],[140,"عبوة مفصليه مستطيلة 12 اونز PET",2],[141,"عبوه مفصلية مستطيلة 250 مل PET",2],[142,"عبوه مفصلية مستطيلة 500 مل PET",2],[143,"عبوه مفصلية مستطيلة 750 مل PET",2],[144,"عبوه مفصلية مستطيله 1000 مل PET",2],[145,"عبوه مفصلية مستطيلة 900 مل PET",2],[146,"عبوه مفصلية مستطيلة مقسم 900 مل PET",2],[147,"عبوه مفصلية مستطيله 1250 مل PET",2],[148,"عبوه مفصلية مستطيله 1500 مل PET",2],[149,"عبوه مفصلية مستطيله 1750 مل PET",2],[150,"عبوة مفصلية مستطيلة معدل 750 مل PET",2],[151,"عبوة مفصلية مستطيلة معدل 900 مل PET",2],[152,"عبوة مفصلية مستطيلة معدل 1000مل PET",2],[153,"عبوة مفصلية مستطيلة معدل 1250مل PET",2],[154,"عبوة مفصلية مستطيلة معدل 1500 مل PET",2],[155,"عبوة مفصلية مستطيلة معدل 1750 مل PET",2],[156,"عبوة مفصلية مستطيلة معدل 2000 مل PET",2],[157,"عبوة مفصلية مستطيلة معدل 2250 مل PET",2],[158,"عبوه مفصلية مستطيلة لوتس 500 مل PET",2],[159,"عبوه مفصلية مستطيلة لوتس 750 مل PET",2],[160,"عبوه مفصلية مستطيلة لوتس 1000 مل PET",2],[161,"عبوة مفصلية مستطيلة سمارت غطاء مسطح 500 مل PET",2],[162,"عبوه مفصلية مستطيلة سمارت غطاء دوم 500 مل PET",2],[163,"عبوه مفصلية مستطيلة سمارت غطاء مسطح 750 مل PET",2],[164,"عبوه مفصليه مستطيلة سمارت غطاء مسطح1000 مل PET",2],[165,"عبوه مفصليه مستطيلة سمارت غطاء دوم 750 مل PET",2],[166,"عبوه مفصليه مستطيله سمارت غطاء دوم 1000 مل PET",2],[167,"عبوة صوص مفصلية بيضاوي  PET 20cc",2],[168,"عبوة صوص مفصلية بيضاوي  PET 30cc",2],[169,"عبوة صوص مفصلية بيضاوي  PET 50cc",2],[170,"عبوة صوص مفصلية بيضاوي  PET 80cc",2],[171,"عبوة صوص مفصلية مستطيلة  PET 20cc",2],[172,"عبوة صوص مفصلية مستطيلة  PET 30cc",2],[173,"عبوة صوص مفصلية مستطيلة  PET 50cc",2],[174,"صوص  عدل 50 شفاف PET",2],[175,"عبوة صوص عدله ابيض PP 50 cc",2],[176,"عبوة صوص عدله شفاف PP 50 cc",2],[177,"عبوة صوص كيرف  PET 50 cc",2],[178,"عبوة صوص كيرف  PET 80 cc",2],[179,"عبوة صوص كيرف  PET 100 cc",2],[180,"عبوة صوص كيرف  PET 120 cc",2],[181,"عبوة صوص كيرف  PP 50 cc",2],[182,"عبوة صوص كيرف  PP 80 cc",2],[183,"عبوة صوص كيرف  PP 100 cc",2],[184,"عبوة صوص كيرف  PP 120 cc",2],[185,"غطاء عبوة صوصPP بومبيه 70 PET",1],[186,"غطاء عبوة صوصPET بومبيه 70 PET",1],[187,"عبوة مفصلية مستطيلة بلغاري 500 مل PET",2],[188,"عبوة مفصلية مستطيلة بلغاري 750 مل PET",2],[189,"عبوة مفصلية مستطيلة بلغاري 850 مل PET",2],[190,"عبوة مفصليه مستطيلة بلغاري 1000 مل PET",2],[191,"عبوة تشيز كيك PET",2],[192,"عبوة سفتى 4 اونز PET",2],[193,"عبوة سفتى 6 اونز PET",2],[194,"عبوة سفتى 6 اونز PET (Buffalo)",2],[195,"عبوة سفتى 8 اونز PET",2],[196,"عبوة سفتي 12 اونز PET",2],[197,"عبوة سفتي 12 اونز غطاء  PET PLAIN",2],[198,"عبوة سفتي 16 اونز غطاء مسطح PET",2],[199,"عبوة سفتي 16 اونز غطاء  PET PLAIN",2],[200,"عبوة سفتي 24 اونز فلات PET",2],[201,"عبوة سفتي 24 اونز PET PLAIN",2],[202,"عبوه سفتى 400 مل PET",2],[203,"عبوه سفتى 600 مل PET",2],[204,"عبوه سفتى 800 مل PET",2],[205,"عبوه سفتي 1000 مل PET",2],[206,"عبوه سفتي 1500 مل  غطاء مسطح PET",2],[207,"عبوه سفتي 1500 مل دوم PET",2],[208,"عبوه سفتي 2000 مل PET",2],[209,"عبوة سلطة مفصلية  PET 80cc",2],[210,"عبوه سلطة مفصلية  PET 100cc",2],[211,"عبوه سلطة مفصلية  PET 120cc",2],[212,"عبوه سلطة مفصلية  PET 180cc",2],[213,"عبوه سلطة مفصلية  PET 250cc",2],[214,"عبوه سلطة مفصلية  PET 375cc",2],[215,"عبوة سلطة مفصلية PET 80cc  SP",2],[216,"عبوه سلطة مفصلية PET 100cc  SP",2],[217,"عبوه سلطة مفصلية لوتس  PET 80cc",2],[218,"عبوه سلطة مفصلية لوتس  PET 100cc",2],[219,"عبوه سلطة مفصلية لوتس  PET 120cc",2],[220,"عبوه سلطة مفصلية لوتس PET (Skap) 80cc",2],[221,"عبوة خضراوات 23 PET SP",2],[222,"عبوة خضراوات 30 PET SP",2],[223,"عبوة خضراوات 45 PET SP",2],[224,"عبوة خضراوات 55 PET SP",2],[225,"عبوة خضراوات 70 PET",2],[226,"عبوة مفصلية مستطيلة مخبوزات PET 1000cc",2],[227,"عبوة مفصلية مستطيلة مخبوزات PET 2000cc",2],[228,"عبوة مخبوزات مستطيلة  PET 1500CC",2],[229,"عبوة مخبوزات مستطيلة  PET 2500CC",2],[230,"عبوة سكيور مستطيل 24 اونز PET",2],[231,"عبوة سكيور مستطيل 32 اونز PET",2],[232,"عبوة مستطيلة 4 اونز  PET",2],[233,"عبوة مستطيلة 4 اونز اسود  PET",2],[234,"عبوة مثمنة 4 اونز اسودPET",2],[235,"عبوة مستطيلة 6 اونز PET",2],[236,"عبوة مستطيلة 6 اونز اسود PET",2],[237,"غطاء عبوة  مستطيلة 4&6 اونز PET",1],[238,"عبوه مستطيلة 500 مل اسود PET",2],[239,"عبوه مستطيلة 750 مل اسود PET",2],[240,"عبوه مستطيلة 750 مل ازرقPET",2],[241,"عبوة مستطيلة 8 اونز PET",2],[242,"عبوه مستطيلة 12 اونز PET",2],[243,"عبوه مستطيلة 12 اونز اسود PET",2],[244,"غطاء عبوة مستطيلة 8&12 اونز PET",1],[245,"عبوه مستطيلة 300 مل مقسم PET",2],[246,"غطاء عبوه مستطيلة 300 مل مقسم PET",1],[247,"عبوه مستطيلة 300 مل PET",2],[248,"عبوه مستطيلة 500 مل PET",2],[249,"عبوه مستطيلة 600 مل PET",2],[250,"عبوه مستطيلة 750 مل PET",2],[251,"عبوه مستطيلة 900 مل PET",2],[252,"غطاء عبوه مستطيلة 300 / 600 /900 مل PET",1],[253,"عبوه مستطيله 1000 مل PET",2],[254,"غطاء عبوه مستطيله 750&1000 مل PET",1],[255,"عبوه مستطيلة 750 مل كارفور PET",2],[256,"غطاء عبوه مستطيلة 750 مل كارفور PET",1],[257,"عبوة مثمنة 4 اونز PET",2],[258,"عبوة مثمنة 6 اونز PET",2],[259,"غطاء عبوة مثمنة 4&6 اونز PET",1],[260,"عبوة مثمنة 8 اونز PET",2],[261,"عبوة مثمنة 8 اونز اسود PET",2],[262,"عبوه مثمنة 12  اونز  PET",2],[263,"غطاء عبوة مثمنة 8&12 اونز PET",1],[264,"عبوه مثمنة 750 مل PET",2],[265,"عبوه مثمنة 750 مل اسود PET",2],[266,"عبوه مثمنه 1000 مل PET",2],[267,"عبوه مثمنه 1000 مل اسود PET",2],[268,"غطاء عبوه مثمنة 750&1000 مل PET",1],[269,"طبق 1/8ك مسطح شفاف PET",3],[270,"طبق 1/8ك مسطح اسود PET",3],[271,"طبق 1/8ك عميق شفاف PET",3],[272,"طبق 1/4ك مسطح شفاف PET",3],[273,"طبق 1/4ك مسطح اسود PET",3],[274,"طبق 1/4ك عميق شفاف PET",3],[275,"طبق 1/2ك مسطح شفاف PET",3],[276,"طبق 1/2ك مسطح اسود PET",3],[277,"طبق 1/2ك عميق شفاف PET",3],[278,"طبق 1/2ك عميق اسود PET",3],[279,"طبق 1 ك مسطح شفاف PET",3],[280,"طبق 1 ك مسطح اسود PET",3],[281,"طبق 1 ك عميق شفاف  PET",3],[282,"طبق 1 ك عميق  اسود PET",3],[283,"طبق 1 ك عميق شفاف (هابى لاند) PET",3],[284,"غطاء طبق 1ك PET",1],[285,"طبق 2 ك مسطح شفاف PET",3],[286,"طبق 2 ك عميق شفاف PET",3],[287,"طبق 1/2ك مربع مسطح شفاف PET",3],[288,"طبق 1/2ك مربع عميق شفاف PET",3],[289,"طبق 1/2ك مربع عميق شفاف PS",3],[290,"طبق 1/2ك شفاف ممتص PET",3],[291,"طبق 1/2ك اسود  ممتص PET",3],[292,"طبق 1/2ك اصفر ممتص PET",3],[293,"طبق 1ك شفاف ممتص PET",3],[294,"طبق 1ك اسود  ممتص PET",3],[295,"طبق 1ك اصفر ممتص PET",3],[296,"طبق 1/2ك اسود ممتصPP",3],[297,"طبق حلويات مستدير 19 سم ابيض PS",3],[298,"طبق حلويات مستدير 22 سم ابيض PS",3],[299,"طبق حلويات مستدير 19 سم الوان PS",3],[300,"طبق حلويات مستدير 22 سم الوان PS",3],[301,"عبوة حلويات (مركب) 6 اونز PP",2],[302,"عبوة حلويات (مركب) 12 اونز PP",2],[303,"غطاء عبوة حلويات PP",1],[304,"قالب فرخه ابيض PP",3],[305,"قالب فرخه اسود PP",3],[306,"غطاء قالب فرخه شفاف PET",1],[307,"عبوة وجبات كرنو صغيرة 1 عين  PP",2],[308,"عبوة وجبات كرنو صغيرة 2 عين  PP",2],[309,"عبوة وجبات كرنو صغيرة 3 عين  PP",2],[310,"عبوة وجبات كرنو صغيرة 3 عين اصفر  PP",2],[311,"غطاء عبوة وجبات كرنو صغيرة 1 عين  PP",1],[312,"غطاء عبوة وجبات كرنو صغيرة 2 عين  PP",1],[313,"غطاء عبوة وجبات كرنو صغيرة 3 عين  PP",1],[314,"عبوة وجبات كرنو 1 عين PP",2],[315,"عبوة وجبات كرنو 2 عين PP",2],[316,"عبوة وجبات كرنو 3 عين PP",2],[317,"غطاء عبوة وجبات كرنو 1 عين PP",1],[318,"غطاء عبوة وجبات كرنو 2 عين PP",1],[319,"غطاء عبوة وجبات كرنو 3 عين PP",1],[320,"عبوة وجبات 1 عين PP",2],[321,"عبوة وجبات 2 عين PP",2],[322,"عبوة وجبات 3 عين PP",2],[323,"عبوة وجبات 4 عين PP",2],[324,"غطاء عبوة وجبات 1 عين PP",1],[325,"غطاء عبوة وجبات 2 عين PP",1],[326,"غطاء عبوة وجبات 3 عين PP",1],[327,"غطاء عبوة وجبات 4 عين PP",1],[328,"عبوة وجبات جامبو وسط 1 عين PP",2],[329,"عبوة وجبات جامبو وسط 2 عين PP",2],[330,"عبوة وجبات جامبو وسط 3 عين PP",2],[331,"عبوة وجبات جامبو وسط مسطح 1 عين PP",2],[332,"عبوة وجبات جامبو وسط مسطح 2 عين PP",2],[333,"عبوة وجبات جامبو وسط مسطح 3 عين PP",2],[334,"غطاء عبوة وجبات جامبو وسط و مسطح 1 عين PP",1],[335,"غطاء عبوة وجبات جامبو وسط و مسطح 2 عين PP",1],[336,"غطاء عبوة وجبات جامبو وسط و مسطح 3 عين PP",1],[337,"عبوة وجبات 16 اونز PP",2],[338,"عبوة وجبات 24 اونز PP",2],[339,"عبوة وجبات 32 اونز PP",2],[340,"غطاء وجبات 16 و 24 و 32 PP",1],[341,"غطاء وجبات 16 و 24 و 32 PET",1],[342,"كوب جيلي 100 مل PP",0],[343,"كوب جيلي 200 مل PP",0],[344,"كوب جيلي 250 مل PP",0],[345,"غطاء كوب جيلي مسطح PET",1],[346,"غطاء كوب جيلي بومبيه PET",1],[347,"عبوة ريزو تصدير 10 اونز PP",2],[348,"عبوة ريزو تصدير 16 اونز PP",2],[349,"عبوة ريزو تصدير 24 اونز PP",2],[350,"غطاء عبوة ريزو تصدير  PP",1],[351,"عبوة ريزو لوتس شفاف 10 اونز PP",2],[352,"عبوة ريزو لوتس اسود 10 اونز PP",2],[353,"عبوة ريزو لوتس اسود 16 اونز PP",2],[354,"عبوة ريزو لوتس شفاف 10 اونز  PET",2],[355,"عبوة ريزو لوتس شفاف 16 اونز  PET",2],[356,"غطاء عبوة ريزو لوتس شفاف  PET",1],[357,"عبوة شوربة لوتس ابيض PP 250cc",2],[358,"عبوة شوربة لوتس ابيض PP 360cc",2],[359,"عبوة شوربة لوتس ابيض PP 500cc",2],[360,"عبوة شوربة لوتس اسود PP 250cc",2],[361,"عبوة شوربة لوتس اسود PP 500cc",2],[362,"غطاء شوربة لوتس شفاف PP",1],[363,"عبوة تورته اسود 25×25  PET",2],[364,"غطاء عبوة تورتة صغيرة شفاف 25×25  PET",1],[365,"غطاء عبوة تورته وسط شفاف 25*25  PET",1],[366,"غطاء عبوة تورته كبيرة شفاف 25*25  PET",1],[367,"عبوة تورته اسود 28×28  PET",2],[368,"غطاء عبوة تورتة صغيرة شفاف 28×28  PET",1],[369,"غطاء عبوة تورته كبيرة شفاف 28*28  PET",1],[370,"عبوة سوشى 1 (90ع × 218ط) PET",2],[371,"غطاء سوشى 1 (90ع × 218ط) PET",1],[372,"عبوة سوشى 2 (127ع × 184ط) PET",2],[373,"غطاء سوشى 2 (127ع × 184ط) PET",1],[374,"عبوة سوشى 3 (140ع × 206ط) PET",2],[375,"غطاء سوشى 3 (140ع × 206ط) PET",1],[376,"عبوة سوشى 4 (145ع × 225ط) PET",2],[377,"غطاء سوشى 4 (145ع × 225ط) PET",1],[378,"عبوة سوشى 5 (165ع × 255ط) PET",2],[379,"غطاء سوشى 5 (165ع × 255ط) PET",1],[380,"عبوة سوشى 6 (185ع × 260ط) PET",2],[381,"غطاء سوشى 6 (185ع × 260ط) PET",1],[382,"عبوة ديرى مربعة شفاف  350 مل PET",2],[383,"عبوة ديرى مربعة شفاف 350 مل PP",2],[384,"عبوة ديرى مربعة اسود 350 مل PP",2],[385,"عبوة ديرى مربعة ازرق 350 مل PP",2],[386,"غطاء عبوة ديرى مربعة شفاف 350 مل PET",1],[387,"عبوة ديرى مربعة شفاف 500 مل PET",2],[388,"غطاء عبوة ديرى مربعة شفاف 500 مل PET",1],[389,"عبوه ديرى مربعة شفاف 500 مل PP",2],[390,"عبوه ديرى مربعة اسود 500 مل PP",2],[391,"عبوة مفصلية طماطم 250 مل PET",2],[392,"عبوة مفصلية فاكهة 250 مل PET",2],[393,"عبوة مفصلية فاكهة 500 مل PET",2],[394,"عبوة مفصلية فاكهة 500 مل بدون هول بانش PET",2],[395,"عبوه مفصلية فاكهة 1000 مل PET",2],[null,"عبوة مناسبات",2],[396,"شوربة روندو اسود 200 مل PP",2],[397,"شوربة روندو اسود 250 مل PP",2],[398,"شوربة روندو اسود 360 مل PP",2],[399,"شوربة روندو ابيض 360 مل PP",2],[400,"شوربة روندو اسود 400 مل PP",2],[401,"شوربة روندو شفاف 400 مل PP",2],[402,"شوربة روندو اسود 500 مل PP",2],[403,"شوربة روندو ابيض 500 مل PP",2],[404,"غطاء شوربة روندو شفاف PP",1],[405,"كوب لوتس 12 اونز PET",0],[406,"كوب لوتس 10 اونز PET",0],[407,"كوب لوتس 14 اونز PET",0],[408,"كوب لوتس 16 اونز PET",0],[409,"كوب لوتس 18 اونز PET",0],[410,"كوب ربل شفاف 180 مل (Happy) PP",0],[411,"كوب يوشيب 16 اونز PP",0],[412,"عبوة مفصلية مستطيلة (SP) معدل 1250 مل PET",2],[413,"عبوه سلطة مفصلية لوتس PET (Mini Bar) 80cc",2],[414,"عبوة مفصلية مستطيلة (SP) معدل 1500 مل PET",2],[415,"عبوة مفصلية مستطيلة (SP) معدل 2000 مل PET",2],[416,"عبوة مفصلية مربعة لوتس 8 اونز PET",2],[417,"عبوة مفصلية مربعة لوتس 12 اونز PET",2],[418,"عبوه مفصلية مستطيلة تركى 750 مل PET",2],[419,"عبوه مفصلية مستطيلة تركى 1000مل PET",2],[420,"عبوة مفصلية مربعة 150 مل (SP) PET",2],[421,"شوربة روندو ابيض 250 مل PP",2],[422,"كوب ربل شفاف 180 مل (The Best) PP",0],[423,"عبوه سلطة مفصلية لوتس  PET (Mini Bar) 100cc",2],[424,"غطاء فلات 92 PP خاص PET",1],[425,"عبوة خضراوات 65 PET",2],[426,"عبوة خضراوات 85 PET",2],[427,"عبوة خضراوات 65 PET SP",2],[428,"عبوة خضراوات 85 PET SP",2],[429,"كوب 22 اونز PET",0],[430,"غطاء عبوة فراخ جامبو شفاف PP",1],[431,"غطاء تيوب أبيض 90 PS",1],[432,"عبوة صوص كيرف اسود  PET  100 cc",2],[433,"غطاء تيوب أبيض محلى 90 PS",1],[434,"عبوه سلطة مفصلية لوتس PET ( New Mini Bar) 80cc",2],[435,"عبوة بسكويت PET",2],[436,"عبوة بسكويت PET SP",2],[437,"كوب 12 اونز PET SP",0],[438,"غطاء بومبيه بقطع 92 PET SP",1],[439,"شوربة روندو ابيض 200 مل PP",2],[440,"عبوه سلطة مفصلية لوتس PET 80cc  SP",2],[441,"كوب ربل شفاف 180 مل (Skafi Group) PP",0],[442,"كوب بودينج شفاف 150 مل PP",0],[443,"كوب بودينج ابيض 150 مل PP",0],[444,"عبوة سفتي 24 اونز غطاء دوم PET",2],[445,"عبوة مفصلية مستطيلة 6 اونز PET",2],[446,"عبوة صوص 2  اونز أبيض PET",2],[447,"غطاء صوص  مسطح 73  أبيض PET",1],[448,"عبوة صوص 4  اونز أبيض PET",2],[449,"غطاء تيوب أسود 90 PS",1]];
 const SUPABASE_URL='https://yczpccgwonulwnvnftww.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InljenBjY2d3b251bHdudm5mdHd3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzOTcxODUsImV4cCI6MjExMzk3MzE4NX0.Afh5-SK4erVnu5PuizEkNR0TmZNdijqsSfFoLI1aBWE';
-
 const $=s=>document.querySelector(s),CACHE='jard-cloud';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const digits=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -71,18 +85,6 @@ const signed=n=>n==null?'—':(n>0?'+':'')+fmt(n);
 const when=t=>t?new Date(t).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'لم يُجرد';
 const isToday=t=>!!t&&new Date(t).toDateString()===new Date().toDateString();
 const CATS=['أكواب','أغطية','علب وعبوات','أصناف أخرى'],WH={L:'اللوتس',B:'البلجيكية'};
-const PUBLIC='code,name,warehouse,category,system_balance,actual_balance,variance,last_counted_at';
-
-const configured=/^(ey|sb_publishable_)/.test(SUPABASE_KEY);
-const sb=configured&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-let rows=[],logs=[],user=null,view='L',tab='items',limit=40,preview=false;
-
-let tt;
-function toast(m,bad){const t=$('#toast');(document.querySelector('dialog[open]')||document.body).append(t);t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',bad?6000:3000)}
-const fail=(what,e)=>{console.error(e);toast(!navigator.onLine||/fetch|network/i.test(e?.message)?'لا يوجد اتصال بالإنترنت. '+what:what+': '+(e?.message||''),true)};
-const notice=m=>{$('#note').textContent=m;$('#note').hidden=!m};
-
-// الأصناف الأصلية + أي بيانات محفوظة على هذا الجهاز من النسخة القديمة
 function seed(){
   let old=null;try{old=JSON.parse(localStorage.getItem('jard-v2'))}catch(e){}
   const items=old?.items?.length?old.items:CATALOG.map(([seq,name,c],n)=>({id:'p'+n,seq,name,cat:CATS[c]}));
@@ -94,145 +96,263 @@ function seed(){
       actual_balance:r?r.qty:null,variance:r?r.qty:null,last_counted_at:r?new Date(r.date+'T12:00:00').toISOString():null};
   }));
 }
-async function fetchAll(){
-  const out=[];
-  for(let from=0;;from+=1000){
-    const{data,error}=await sb.from('inventory_items').select(user?PUBLIC+',updated_by':PUBLIC).order('code').range(from,from+999);
-    if(error)throw error;
-    out.push(...data);
-    if(data.length<1000)return out;
-  }
+// أعمدة pending_counts تُكتشف من القاعدة وقت التشغيل: أول اسم موجود من كل قائمة هو المعتمد.
+// مثال: requested_by أو submitted_by، و created_at أو submitted_at. أضف أي اسم آخر لديك إلى قائمته.
+const PC={id:['id'],code:['item_code','code'],name:['item_name','name'],wh:['warehouse'],qty:['actual_balance','actual_qty','counted_balance','quantity'],
+  date:['count_date','counted_at'],note:['note','notes'],status:['status'],by:['requested_by','submitted_by','created_by'],at:['created_at','submitted_at','requested_at'],
+  revBy:['reviewed_by','approved_by','decided_by'],revAt:['reviewed_at','approved_at','decided_at']};
+let P=null;
+async function detectColumns(){
+  if(P)return;
+  const found={};
+  await Promise.all(Object.entries(PC).map(async([k,list])=>{
+    for(const c of list){
+      const{error}=await sb.from('pending_counts').select(c).limit(0);
+      if(!error){found[k]=c;return}
+      if(error.code!=='42703')throw error; // 42703 = العمود غير موجود
+    }
+  }));
+  const missing=['id','code','qty','status'].filter(k=>!found[k]);
+  if(missing.length)throw new Error('أعمدة ناقصة في pending_counts: '+missing.map(k=>PC[k].join(' / ')).join('، '));
+  P=found;
 }
+const pick=o=>Object.fromEntries(Object.entries(o).filter(([k])=>P[k]).map(([k,v])=>[P[k],v]));
+// عمود المستخدم قد يكون نصاً (البريد) أو uuid (معرف المستخدم): 22P02 تعني أنه uuid
+async function asUser(run){let r=await run(user.email);if(r.error?.code==='22P02')r=await run(user.id);return r}
+const pDate=p=>String(p[P.date]||day(p[P.at])||today()).slice(0,10);
+const pItem=p=>rows.find(r=>r.code===p[P.code])||{name:p[P.name]||p[P.code],warehouse:p[P.wh]||''};
+const who=v=>/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(v)?(v===user.id?user.email:'مستخدم '+v.slice(0,8)):v||'';
+const ALL={sys:true,act:true,vr:true,last:true,stats:true},FLAGS={sys:[/system|book/,'الرصيد الدفتري'],act:[/actual/,'الرصيد الفعلي'],vr:[/var|diff/,'الفروقات'],last:[/last/,'آخر جرد'],stats:[/stat/,'الإحصائيات']};
+const ROLES={admin:'أدمن',auditor:'مراقب مخزون',viewer:'زائر'};
+const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
+let rows=[],logs=[],pend=[],user=null,role='viewer',vs=null,perm={...ALL},allowed=Object.keys(WH),view='all',tab='items',limit=40,empty=false,dirty=false,busy=false,seq=0,tt;
+const today=()=>new Date().toLocaleDateString('en-CA');
+const day=t=>t?new Date(t).toLocaleDateString('en-CA'):'';
+const admin=()=>role==='admin';
+const store={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+function toast(m,bad){const t=$('#toast');(document.querySelector('dialog[open]')||document.body).append(t);t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',bad?6000:3000)}
+const fail=(w,e)=>{console.error(e);toast(!navigator.onLine||/fetch|network/i.test(e?.message)?'لا يوجد اتصال بالإنترنت. '+w:w+': '+(e?.message||''),true)};
+const notice=m=>{$('#note').textContent=m;$('#note').hidden=!m};
+const ok=({data,error})=>{if(error)throw error;return data};
+const changed=d=>{if(!d?.length)throw new Error('لم يتغير شيء: تحقق من الصلاحية أو سياسات RLS');return d};
+
+/* الصلاحيات */
+const flagKey=k=>Object.keys(vs||{}).find(c=>typeof vs[c]==='boolean'&&FLAGS[k][0].test(c));
+const whKey=()=>Object.keys(vs||{}).find(c=>/warehouse/i.test(c));
+function applyPerm(){
+  if(role!=='viewer'){perm={...ALL};allowed=Object.keys(WH);return}
+  for(const k in FLAGS)perm[k]=!!vs?.[flagKey(k)];
+  const list=[].concat(vs?.[whKey()]||[]);
+  allowed=Object.keys(WH).filter(k=>list.includes(k)||list.includes(WH[k]));
+}
+const columns=()=>['code,name,warehouse,category',perm.sys&&'system_balance',perm.act&&'actual_balance',perm.vr&&'variance',perm.last&&'last_counted_at'].filter(Boolean).join();
+const cacheKey=()=>'jard3:'+user.id;
+
 async function load(){
-  if(!sb){rows=seed();preview=true;notice(configured?'تعذر تحميل مكتبة Supabase. تأكد من الإنترنت ثم أعد تحميل الصفحة.':'لم يتم ضبط مفتاح Supabase بعد؛ المعروض بيانات تجريبية.');return render()}
+  if(!user)return render();
+  const my=++seq,uid=user.id;
   try{
-    const data=await fetchAll();
-    preview=!data.length;rows=preview?seed():data;
-    notice(preview?'قاعدة البيانات فارغة. سجّل الدخول ثم ارفع البيانات الحالية.':'');
-    if(!preview)try{localStorage.setItem(CACHE,JSON.stringify(data.map(({updated_by,...r})=>r)))}catch(e){}
+    const r=ok(await sb.from('user_roles').select('role').eq('user_id',uid).maybeSingle());
+    const nextRole=ROLES[r?.role]?r.role:'viewer';
+    const settings=ok(await sb.from('viewer_settings').select('*').eq('id',1).maybeSingle());
+    if(my!==seq)return;
+    role=nextRole;vs=settings;applyPerm();
+    let data=[];
+    for(let f=0;allowed.length;f+=1000){const d=ok(await sb.from('inventory_items').select(columns()).in('warehouse',allowed.map(k=>WH[k])).order('code').range(f,f+999));data.push(...d);if(d.length<1000)break}
+    let p=[],pendError=null;
+    if(role!=='viewer')try{await detectColumns();let query=sb.from('pending_counts').select('*').eq(P.status,'pending');if(P.at)query=query.order(P.at);p=ok(await query)}catch(e){pendError=e}
+    if(my!==seq)return;
+    rows=data;pend=p;empty=!data.length;
+    notice(empty?(admin()?'قاعدة البيانات فارغة: ارفع الكتالوج من أسفل الصفحة.':'لا توجد أصناف متاحة لحسابك.'):'');
+    store.set(cacheKey(),{role,perm,allowed,rows});
+    if(pendError)fail('تعذر تحميل طلبات الجرد',pendError);
   }catch(e){
-    let c=null;try{c=JSON.parse(localStorage.getItem(CACHE))}catch(_){}
-    rows=c||seed();preview=!c;
-    notice(c?'تعذر الاتصال؛ المعروض آخر نسخة محفوظة على جهازك.':'تعذر الاتصال بقاعدة البيانات.');
-    fail('تعذر تحميل البيانات',e);
+    if(my!==seq)return;
+    const c=store.get(cacheKey());
+    if(c){({role,perm,allowed,rows}=c);notice('تعذر الاتصال؛ المعروض آخر نسخة محفوظة على جهازك.')}else notice('تعذر تحميل البيانات. أعد المحاولة.');
+    fail('تعذر التحميل',e);
   }
   render();
 }
 async function loadLogs(){
-  if(!sb||!user)return;
-  const{data,error}=await sb.from('audit_logs').select('*').order('changed_at',{ascending:false}).limit(200);
-  if(error)return fail('تعذر تحميل سجل التعديلات',error);
-  logs=data;render();
+  try{logs=ok(await sb.from('audit_logs').select('*').order('changed_at',{ascending:false}).limit(300));render()}catch(e){fail('تعذر تحميل السجل',e)}
 }
 
+/* العرض */
+function filtered(){
+  const q=norm($('#q').value),c=$('#cat').value,s=perm.vr?$('#st').value:'',a=perm.last?$('#from').value:'',b=perm.last?$('#to').value:'';
+  return rows.filter(r=>{const d=day(r.last_counted_at),v=r.variance;
+    return(view==='all'||r.code[0]===view)&&(!q||norm(r.name).includes(q)||String(+r.code.slice(2))===q)&&(!c||r.category===c)&&(!a||d>=a)&&(!b||(d&&d<=b))
+      &&(!s||(s==='none'?!r.last_counted_at:v!=null&&(s==='neg'?v<0:s==='pos'?v>0:+v===0)))&&(tab!=='due'||!isToday(r.last_counted_at))});
+}
+const nums=r=>[perm.sys&&`<span>دفتري <b>${fmt(r.system_balance)}</b></span>`,perm.act&&`<span>فعلي <b>${fmt(r.actual_balance)}</b></span>`,perm.vr&&`<span class="${r.variance?'diff':''}">الفرق <b dir="ltr">${signed(r.variance)}</b></span>`].filter(Boolean).join('');
+const btn=(a,l,id='',c='')=>`<button type="button" class="${c}" data-a="${a}" data-id="${esc(id)}">${l}</button>`;
 function render(){
-  $('#auth').innerHTML=user?`<small>${esc(user.email)}</small><button data-a="logout">تسجيل خروج</button>`:'<button class="pri" data-a="login">تسجيل دخول للتعديل</button>';
-  $('#wh').innerHTML=[...Object.entries(WH),['all','الكل']].map(([k,l])=>`<button class="${k===view?'on':''}" data-a="wh" data-id="${k}">${l}</button>`).join('');
-  const inView=rows.filter(r=>view==='all'||r.code[0]===view);
-  const counted=inView.filter(r=>isToday(r.last_counted_at)).length;
-  $('#stats').innerHTML=[['items','الأرصدة',inView.length],['today','جُرد اليوم',counted],['pend','لم يُجرد اليوم',inView.length-counted],['var','بها فرق',inView.filter(r=>r.variance).length]].map(([t,l,n])=>`<button data-a="tab" data-id="${t}"><b>${n}</b>${l}</button>`).join('');
-  if(!user&&tab==='log')tab='items';
-  $('#nav').innerHTML=[['items','الأصناف'],['pend','لم يُجرد'],['var','الفروقات'],...(user?[['log','سجل التعديلات']]:[])].map(([t,l])=>`<button class="${t===tab?'on':''}" data-a="tab" data-id="${t}">${l}</button>`).join('');
-  const q=norm($('#q').value),c=$('#cat').value;
-  const match=(name,code)=>!q||norm(name).includes(q)||String(+code.slice(2))===q;
-  let h='',total;
-  if(tab==='log'){
-    const a=logs.filter(l=>(view==='all'||l.warehouse===WH[view])&&match(l.item_name,l.item_code));
-    total=a.length;
-    h=a.slice(0,limit).map(l=>`<div class="row"><div class="info"><b>${esc(l.item_name)}</b><small>${esc(l.warehouse)}: من ${fmt(l.old_actual)} إلى ${fmt(l.new_actual)}، الفرق <bdi dir="ltr">${signed(l.variance)}</bdi></small><small>${esc(l.changed_by)}، ${when(l.changed_at)}</small></div></div>`).join('')||'<div class="empty">لا توجد تعديلات</div>';
-  }else{
-    const a=inView.filter(r=>match(r.name,r.code)&&(!c||r.category===c)&&(tab!=='pend'||!isToday(r.last_counted_at))&&(tab!=='today'||isToday(r.last_counted_at))&&(tab!=='var'||r.variance));
-    total=a.length;
-    h=a.slice(0,limit).map(r=>`<div class="row ${isToday(r.last_counted_at)?'done':''}"><div class="info"><b>${esc(r.name)}</b>
-      <small>م ${+r.code.slice(2)||'—'}، ${esc(r.category)}، ${esc(r.warehouse)}</small>
-      <div class="nums"><span>دفتري <b>${fmt(r.system_balance)}</b></span><span>فعلي <b>${fmt(r.actual_balance)}</b></span><span class="${r.variance?'diff':''}">الفرق <b dir="ltr">${signed(r.variance)}</b></span></div>
-      <small>آخر جرد: ${when(r.last_counted_at)}</small></div>${user?`<button class="pri" data-a="count" data-id="${esc(r.code)}">جرد</button>`:''}</div>`).join('')||'<div class="empty">لا توجد أصناف مطابقة</div>';
+  $('#auth').innerHTML=btn('theme','ليلي / نهاري')+(user?`<small>${esc(user.email)} (${ROLES[role]})</small>`+btn('logout','خروج'):'');
+  $('#app').hidden=!user;$('#gate').hidden=!!user;
+  if(!user){$('#nav').innerHTML='';return}
+  if((tab==='log'&&!admin())||(tab==='pend'&&role==='viewer')||(tab==='due'&&!perm.last))tab='items';
+  $('#wh').innerHTML=[...allowed.map(k=>[k,WH[k]]),['all','الكل']].map(([k,l])=>btn('wh',l,k,k===view?'on':'')).join('');
+  const inView=rows.filter(r=>view==='all'||r.code[0]===view),n=inView.filter(r=>isToday(r.last_counted_at)).length;
+  $('#stats').hidden=!perm.stats;
+  $('#stats').innerHTML=[['الأصناف',inView.length],perm.last&&['جُرد اليوم',n],perm.last&&['لم يُجرد اليوم',inView.length-n],perm.vr&&['بها فرق',inView.filter(r=>r.variance).length]].filter(Boolean).map(([l,v])=>`<div><b>${v}</b>${l}</div>`).join('');
+  $('#st').hidden=!perm.vr;$('#dates').hidden=!perm.last;
+  $('#nav').innerHTML=[['items','الأصناف'],perm.last&&['due','لم يُجرد'],role!=='viewer'&&['pend',`الطلبات (${pend.length})`],admin()&&['log','السجل']].filter(Boolean).map(([t,l])=>btn('tab',l,t,t===tab?'on':'')).join('');
+  let a,h;
+  if(tab==='log'){a=logs.filter(l=>view==='all'||l.warehouse===WH[view]);
+    h=a.slice(0,limit).map(l=>`<div class="row"><div class="info"><b>${esc(l.item_name)}</b><small>${esc(l.warehouse)}: من ${fmt(l.old_actual)} إلى ${fmt(l.new_actual)}، الفرق <bdi dir="ltr">${signed(l.variance)}</bdi></small><small>${esc(l.changed_by)}، ${when(l.changed_at)}</small></div></div>`).join('');
+  }else if(tab==='pend'){a=pend;
+    h=a.slice(0,limit).map(p=>{const it=pItem(p);return`<div class="row due"><div class="info"><b>${esc(it.name)}</b><small>${esc(it.warehouse)}، الفعلي ${fmt(p[P.qty])}، بتاريخ ${esc(pDate(p))}</small><small>${esc(who(p[P.by]))}${p[P.note]?'، '+esc(p[P.note]):''}</small></div>${admin()?btn('approve','اعتماد',p[P.id],'pri')+btn('reject','رفض',p[P.id],'del'):''}</div>`}).join('');
+  }else{a=filtered();
+    h=a.slice(0,limit).map(r=>`<div class="row ${isToday(r.last_counted_at)?'done':''}"><div class="info"><b>${esc(r.name)}</b><small>م ${+r.code.slice(2)||'—'}، ${esc(r.category)}، ${esc(r.warehouse)}</small><div class="nums">${nums(r)}</div>${perm.last?`<small>آخر جرد: ${when(r.last_counted_at)}</small>`:''}</div>${role!=='viewer'?btn('count','جرد',r.code,'pri'):''}${admin()?btn('edit','تعديل',r.code):''}</div>`).join('');
   }
-  if(total>limit)h+=`<button class="more" data-a="more">عرض المزيد (${total-limit})</button>`;
-  if(user)h+='<div class="tools"><button data-a="seed">رفع البيانات الحالية لقاعدة البيانات</button><button data-a="add">إضافة صنف</button></div>';
+  h=h||'<div class="empty">لا توجد نتائج</div>';
+  if(a.length>limit)h+=btn('more',`عرض المزيد (${a.length-limit})`,'','more');
+  h+='<div class="tools">'+btn('csv','تصدير CSV')+btn('print','طباعة تقرير')+btn('snaps','لقطات الجرد')+(admin()?btn('edit','إضافة صنف')+btn('import','رفع كتالوج CSV')+(empty?btn('seed','رفع الكتالوج المدمج'):'')+btn('settings','إعدادات الزائر'):'')+'</div>';
   $('#list').innerHTML=h;
 }
 
-function open(html){const d=$('#dlg');d.innerHTML=html;if(!d.open)d.showModal()}
-const buttons=l=>`<div class="act"><button class="pri">${l}</button><button type="button" data-a="close">إلغاء</button></div>`;
-function onSubmit(fn){
-  $('#f').onsubmit=async e=>{
-    e.preventDefault();
-    if(!navigator.onLine)return toast('لا يوجد اتصال بالإنترنت، لم يتم الحفظ',true);
-    const b=e.target.querySelector('.pri');b.disabled=true;
-    try{await fn()}catch(err){fail('لم يتم الحفظ',err)}
-    b.disabled=false;
-  };
-}
-function loginForm(){
-  if(!sb)return toast('اضبط مفتاح Supabase وتأكد من الإنترنت أولاً',true);
-  open(`<form id="f"><h2>تسجيل الدخول</h2><label>البريد الإلكتروني<input id="em" type="email" dir="ltr" autocomplete="username" required></label><label>كلمة المرور<input id="pw" type="password" dir="ltr" autocomplete="current-password" required></label>${buttons('دخول')}</form>`);
-  onSubmit(async()=>{
-    const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
-    if(error){if(/invalid login/i.test(error.message))return toast('البريد أو كلمة المرور غير صحيحة',true);throw error}
-    $('#dlg').close();toast('تم تسجيل الدخول');
-  });
-}
+/* النوافذ */
+function open(html){const d=$('#dlg');d.innerHTML=html;dirty=false;if(!d.open)d.showModal()}
+function close(force){if(!force&&(busy||dirty&&!confirm('إغلاق دون حفظ؟')))return;dirty=false;$('#dlg').close()}
+const form=(title,body,label)=>open(`<form id="f"><h2>${title}</h2>${body}<div class="act"><button class="pri">${label}</button>${btn('close','إلغاء')}</div></form>`);
+function onSubmit(fn){$('#f').onsubmit=async e=>{e.preventDefault();if(busy)return;if(!navigator.onLine)return toast('لا يوجد اتصال، لم يتم الحفظ',true);
+  const b=$('#f .pri');busy=b.disabled=true;try{await fn()}catch(err){fail('لم يتم الحفظ',err)}busy=b.disabled=false}}
+const done=m=>{close(true);toast(m);load()};
+const field=(id,l,v='',x='')=>`<label>${l}<input id="${id}" value="${esc(v)}" ${x}></label>`;
+const vary=(n,s)=>n==null?null:+(n-(s||0)).toFixed(3);
+
 function countForm(code){
-  if(preview)return toast('ارفع البيانات لقاعدة البيانات أولاً',true);
   const r=rows.find(x=>x.code===code);
-  open(`<form id="f"><h2>${esc(r.name)}</h2><small>${esc(r.warehouse)}</small><label>الرصيد الدفتري<input id="s" inputmode="decimal" value="${r.system_balance??0}" required></label><label>الرصيد الفعلي<input id="n" inputmode="decimal" value="${r.actual_balance??''}" required></label><p>الفرق: <b id="v" dir="ltr">—</b></p>${buttons('حفظ الجرد')}</form>`);
-  const calc=()=>$('#v').textContent=signed(Number.isFinite(num($('#n').value)-num($('#s').value))?num($('#n').value)-num($('#s').value):null);
-  $('#n').oninput=$('#s').oninput=calc;calc();$('#n').select();
+  form(esc(r.name),`<small>${esc(r.warehouse)}</small><label>الرصيد الفعلي</label><div class="qty">${btn('step','−','-1')}<input id="n" inputmode="decimal" aria-label="الرصيد الفعلي" value="${r.actual_balance??''}" required>${btn('step','+','1')}</div>`+field('d','تاريخ الجرد',today(),`type="date" max="${today()}" required`)+field('m','ملاحظة','','maxlength="300"'),admin()?'حفظ الجرد':'إرسال للاعتماد');
   onSubmit(async()=>{
-    const s=num($('#s').value),n=num($('#n').value);
-    if(!(s>=0&&n>=0))return toast('اكتب أرقاماً صحيحة (صفر أو أكثر)',true);
-    const{data,error}=await sb.from('inventory_items').update({system_balance:s,actual_balance:n,variance:+(n-s).toFixed(3),last_counted_at:new Date().toISOString(),updated_by:user.email,updated_at:new Date().toISOString()}).eq('code',code).select();
-    if(error)throw error;
-    if(!data.length)throw new Error('ليست لديك صلاحية التعديل');
-    Object.assign(r,data[0]);render();$('#dlg').close();toast('تم حفظ الجرد');
-  });
-}
-function addForm(){
-  if(preview)return toast('ارفع البيانات لقاعدة البيانات أولاً',true);
-  open(`<form id="f"><h2>إضافة صنف للمخزنين</h2><label>اسم الصنف<input id="nm" required></label><label>القسم<select id="ct">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></label>${buttons('إضافة الصنف')}</form>`);
-  onSubmit(async()=>{
-    const name=$('#nm').value.trim();
-    if(!name||rows.some(r=>r.name===name))return toast('الاسم فارغ أو موجود بالفعل',true);
-    const n=String(Math.max(0,...rows.map(r=>+r.code.slice(2)||0))+1).padStart(3,'0');
-    const{error}=await sb.from('inventory_items').insert(Object.entries(WH).map(([p,w])=>({code:p+'-'+n,name,warehouse:w,category:$('#ct').value,system_balance:0})));
-    if(error)throw error;
-    $('#dlg').close();toast('تمت إضافة الصنف');load();
-  });
-}
-async function upload(b){
-  if(!navigator.onLine)return toast('لا يوجد اتصال بالإنترنت',true);
-  if(!confirm('رفع الأصناف إلى قاعدة البيانات؟ الأصناف الموجودة هناك لن تتغير.'))return;
-  b.disabled=true;
-  const all=seed();
-  try{
-    for(let i=0;i<all.length;i+=200){
-      b.textContent=`جارٍ الرفع ${i} من ${all.length}`;
-      const{error}=await sb.from('inventory_items').upsert(all.slice(i,i+200),{onConflict:'code',ignoreDuplicates:true});
-      if(error)throw error;
+    const n=num($('#n').value),d=$('#d').value;
+    if(!(n>=0))return toast('اكتب رقماً صحيحاً (صفر أو أكثر)',true);
+    if(admin()){
+      const now=new Date().toISOString();
+      changed(ok(await sb.from('inventory_items').update({actual_balance:n,variance:vary(n,r.system_balance),last_counted_at:d===today()?now:new Date(d+'T12:00').toISOString(),updated_by:user.email,updated_at:now}).eq('code',code).select('code')));
+      return done('تم حفظ الجرد');
     }
-    toast('تم رفع البيانات بنجاح');
-  }catch(e){fail('لم يكتمل الرفع',e)}
-  await load();
+    await detectColumns();
+    ok(await asUser(u=>sb.from('pending_counts').insert(pick({code,name:r.name,wh:r.warehouse,qty:n,date:d,note:$('#m').value.trim(),status:'pending',by:u}))));
+    done('أُرسل الطلب بانتظار اعتماد الأدمن');
+  });
+}
+async function decide(id,approve,b){
+  const p=pend.find(x=>String(x[P.id])===id);
+  if(!p||!confirm((approve?'اعتماد':'رفض')+' طلب: '+pItem(p).name+'؟'))return;
+  b.disabled=true;
+  const set=o=>sb.from('pending_counts').update(o).eq(P.id,p[P.id]);
+  try{
+    let item;
+    if(approve){
+      item=ok(await sb.from('inventory_items').select('system_balance,last_counted_at').eq('code',p[P.code]).single());
+      if(day(item.last_counted_at)>pDate(p)&&!confirm('يوجد جرد أحدث من تاريخ الطلب. اعتماد رغم ذلك؟'))return void(b.disabled=false);
+    }
+    // حجز الطلب أولاً حتى لا يعتمده أدمنان معاً
+    changed(ok(await asUser(u=>set(pick({status:approve?'approved':'rejected',revBy:u,revAt:new Date().toISOString()})).eq(P.status,'pending').select())));
+    if(approve)try{
+      const n=+p[P.qty];
+      changed(ok(await sb.from('inventory_items').update({actual_balance:n,variance:vary(n,item.system_balance),last_counted_at:new Date(pDate(p)+'T12:00').toISOString(),updated_by:user.email,updated_at:new Date().toISOString()}).eq('code',p[P.code]).select('code')));
+    }catch(e){await set({[P.status]:'pending'});throw e}
+    toast(approve?'تم الاعتماد':'تم الرفض');
+  }catch(e){fail('تعذر تنفيذ الطلب',e)}
+  load();
+}
+function itemForm(code){
+  const r=rows.find(x=>x.code===code);
+  form(r?'تعديل صنف':'إضافة صنف للمخزنين',field('nm','اسم الصنف',r?.name,'required')+`<label>القسم<select id="ct">${CATS.map(c=>`<option ${c===r?.category?'selected':''}>${c}</option>`).join('')}</select></label>`+field('sy','الرصيد الدفتري',r?.system_balance??0,'inputmode="decimal" required'),'حفظ الصنف');
+  onSubmit(async()=>{
+    const name=$('#nm').value.trim(),s=num($('#sy').value),category=$('#ct').value;
+    if(!name||!(s>=0))return toast('راجع الاسم والرصيد',true);
+    if(r)changed(ok(await sb.from('inventory_items').update({name,category,system_balance:s,variance:vary(r.actual_balance,s),updated_by:user.email,updated_at:new Date().toISOString()}).eq('code',code).select('code')));
+    else{const n=String(Math.max(0,...rows.map(x=>+x.code.slice(2)||0))+1).padStart(3,'0');
+      ok(await sb.from('inventory_items').insert(Object.entries(WH).map(([k,w])=>({code:k+'-'+n,name,category,warehouse:w,system_balance:s}))))}
+    done('تم حفظ الصنف');
+  });
+}
+function parseCSV(t){const out=[[]];let c='',q=false;t=t.replace(/^\ufeff/,'');
+  for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+=x;i++}else q=false}else c+=x}else if(x==='"')q=true;else if(x===','){out.at(-1).push(c);c=''}else if(x==='\n'){out.at(-1).push(c.replace(/\r$/,''));c='';out.push([])}else c+=x}
+  out.at(-1).push(c);return out.filter(r=>r.some(v=>v.trim()))}
+function importForm(){
+  form('رفع كتالوج CSV','<small>الأعمدة: code,name,warehouse,category,system_balance. الكود مثل L-001 أو B-001.</small><input id="file" type="file" accept=".csv" required>','رفع الملف');
+  onSubmit(async()=>{
+    const[head,...body]=parseCSV(await $('#file').files[0].text()),at=k=>head.map(h=>h.trim().toLowerCase()).indexOf(k);
+    const need=['code','name','warehouse','category','system_balance'];
+    if(need.some(k=>at(k)<0))return toast('الأعمدة المطلوبة غير مكتملة',true);
+    const old=new Map(rows.map(r=>[r.code,r])),seen=new Set();
+    const list=body.map((l,i)=>{const g=k=>(l[at(k)]||'').trim(),code=g('code').toUpperCase(),s=num(g('system_balance')),o=old.get(code);
+      if(!/^[LB]-\w+$/.test(code)||seen.has(code)||!g('name')||!(s>=0))throw new Error('خطأ أو تكرار في السطر '+(i+2));seen.add(code);
+      return{code,name:g('name'),warehouse:WH[code[0]],category:g('category'),system_balance:s,actual_balance:o?.actual_balance??null,variance:vary(o?.actual_balance??null,s)}});
+    if(!confirm(`رفع ${list.length} سطر؟ الأكواد الموجودة سيُحدَّث اسمها ورصيدها الدفتري.`))return;
+    for(let i=0;i<list.length;i+=200)ok(await sb.from('inventory_items').upsert(list.slice(i,i+200),{onConflict:'code'}));
+    done('تم رفع الكتالوج');
+  });
+}
+async function seedUpload(b){
+  if(!confirm('رفع الكتالوج المدمج؟ الأصناف الموجودة لن تتغير.'))return;b.disabled=true;
+  try{const all=seed();for(let i=0;i<all.length;i+=200)ok(await sb.from('inventory_items').upsert(all.slice(i,i+200),{onConflict:'code',ignoreDuplicates:true}));toast('تم الرفع')}catch(e){fail('لم يكتمل الرفع',e)}
+  load();
+}
+function settingsForm(){
+  if(!vs)return toast('لا يوجد صف id=1 في viewer_settings',true);
+  const list=[].concat(vs[whKey()]||[]),check=(id,l,on,off)=>`<label class="chk"><input type="checkbox" id="${id}" ${on?'checked':''} ${off?'disabled':''}>${l}</label>`;
+  form('ما يراه الزائر',Object.entries(FLAGS).map(([k,[,l]])=>check('f_'+k,l,vs[flagKey(k)],!flagKey(k))).join('')+Object.entries(WH).map(([k,w])=>check('w_'+k,'مخزن '+w,list.includes(k)||list.includes(w),!whKey())).join(''),'حفظ الإعدادات');
+  onSubmit(async()=>{
+    const o={};for(const k in FLAGS)if(flagKey(k))o[flagKey(k)]=$('#f_'+k).checked;
+    const names=list.some(v=>Object.values(WH).includes(v));
+    if(whKey())o[whKey()]=Object.keys(WH).filter(k=>$('#w_'+k).checked).map(k=>names?WH[k]:k);
+    changed(ok(await sb.from('viewer_settings').update(o).eq('id',1).select()));done('تم حفظ الإعدادات');
+  });
+}
+
+/* التقارير واللقطات */
+const cols=()=>[['م',r=>+r.code.slice(2)||''],['الكود',r=>r.code],['الصنف',r=>r.name],['القسم',r=>r.category],['المخزن',r=>r.warehouse],perm.sys&&['الدفتري',r=>r.system_balance],perm.act&&['الفعلي',r=>r.actual_balance],perm.vr&&['الفرق',r=>r.variance],perm.last&&['آخر جرد',r=>day(r.last_counted_at)]].filter(Boolean);
+const cell=v=>{v=v??'';if(typeof v==='string'&&/^[=+\-@\t\r]/.test(v)&&isNaN(v))v="'"+v;return'"'+String(v).replace(/"/g,'""')+'"'};
+function csv(){const c=cols(),text=[c.map(x=>x[0]),...filtered().map(r=>c.map(x=>x[1](r)))].map(l=>l.map(cell).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download=`jard-${today()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function printReport(){const c=cols(),a=filtered();
+  $('#report').innerHTML=`<h2>تقرير الجرد ${today()} (${a.length} صنف)</h2><table><tr>${c.map(x=>`<th>${x[0]}</th>`).join('')}</tr>${a.map(r=>`<tr>${c.map(x=>`<td>${esc(x[1](r))}</td>`).join('')}</tr>`).join('')}</table><p>تصميم وتنفيذ: ADEL OSAMA</p>`;print()}
+const snapKey=()=>'jard-snaps:'+user.id;
+function snaps(){
+  const s=store.get(snapKey())||[],opts=s.map((x,i)=>`<option value="${i}">${esc(x.name)} (${x.date})</option>`).join('');
+  open(`<h2>لقطات الجرد</h2><small>تُحفظ على هذا الجهاز فقط.</small>${field('sn','اسم اللقطة','جرد '+today())}<div class="act">${btn('snap','حفظ لقطة الآن','','pri')}${btn('close','إغلاق')}</div>${s.length?`<label>اللقطة<select id="s1">${opts}</select></label><label>قارن مع<select id="s2"><option value="now">الأرصدة الحالية</option>${opts}</select></label><div class="act">${btn('delsnap','حذف اللقطة','','del')}</div><div id="sr"></div>`:''}`);
+  if(!s.length)return;
+  const show=()=>{const A=s[$('#s1').value].rows,B=$('#s2').value==='now'?rows:s[$('#s2').value].rows,a=new Map(A.map(r=>[r.code,r])),b=new Map(B.map(r=>[r.code,r]));
+    const desc=r=>r?[perm.sys&&'دفتري '+fmt(r.system_balance),perm.act&&'فعلي '+fmt(r.actual_balance),perm.vr&&'الفرق '+signed(r.variance)].filter(Boolean).join('، '):'غير موجود';
+    $('#sr').innerHTML=[...new Set([...a.keys(),...b.keys()])].filter(k=>desc(a.get(k))!==desc(b.get(k))).map(k=>`<p><b>${esc((a.get(k)||b.get(k)).name)}</b> ${k}<small>اللقطة: ${desc(a.get(k))}</small><small>المقارنة: ${desc(b.get(k))}</small></p>`).join('')||'<p>لا توجد تغييرات</p>'};
+  $('#s1').onchange=$('#s2').onchange=show;$('#s1').value=s.length-1;show();
 }
 
 const actions={
-  tab:t=>{tab=t;limit=40;render();if(t==='log')loadLogs();scrollTo(0,0)},
-  wh:w=>{view=w;limit=40;render()},more:()=>{limit+=40;render()},
-  login:loginForm,count:countForm,add:addForm,seed:(_,b)=>upload(b),close:()=>$('#dlg').close(),
-  logout:async()=>{const{error}=await sb.auth.signOut({scope:'local'});error?fail('تعذر تسجيل الخروج',error):toast('تم تسجيل الخروج')}
+  tab:t=>{tab=t;limit=40;render();if(t==='log')loadLogs();scrollTo(0,0)},wh:w=>{view=w;limit=40;render()},more:()=>{limit+=40;render()},
+  count:countForm,edit:itemForm,import:importForm,seed:(_,b)=>seedUpload(b),settings:settingsForm,snaps,csv,print:printReport,close:()=>close(),
+  approve:(id,b)=>decide(id,true,b),reject:(id,b)=>decide(id,false,b),
+  step:d=>{const i=$('#n');i.value=Math.max(0,+((num(i.value)||0)+ +d).toFixed(3));dirty=true},
+  snap:()=>{const s=store.get(snapKey())||[];s.push({name:$('#sn').value.trim()||today(),date:today(),rows});store.set(snapKey(),s)?(toast('حُفظت اللقطة'),snaps()):toast('مساحة التخزين ممتلئة، احذف لقطة قديمة',true)},
+  delsnap:()=>{if(!confirm('حذف اللقطة؟'))return;const s=store.get(snapKey());s.splice($('#s1').value,1);store.set(snapKey(),s);snaps()},
+  about:()=>open(`<h2>عن النظام</h2><p>نظام الجرد اليومي لمخزني اللوتس والبلجيكية.</p><p>تصميم وتنفيذ: <b>ADEL OSAMA</b></p><p>جميع الحقوق محفوظة © ${new Date().getFullYear()}</p><div class="act">${btn('close','إغلاق')}</div>`),
+  theme:()=>{const d=document.documentElement,n=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark'?'light':'dark';d.dataset.theme=n;store.set('jard-theme',n)},
+  logout:async()=>{try{localStorage.removeItem(cacheKey())}catch(e){}const{error}=await sb.auth.signOut({scope:'local'});if(error)fail('تعذر تسجيل الخروج',error)}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)actions[b.dataset.a](b.dataset.id,b)});
-$('#cat').innerHTML='<option value="">الكل</option>'+CATS.map(c=>`<option>${c}</option>`).join('');
-['#q','#cat'].forEach(s=>$(s).addEventListener('input',()=>{limit=40;render()}));
+$('#dlg').addEventListener('input',e=>{if(e.target.closest('#f'))dirty=true});
+$('#dlg').addEventListener('cancel',e=>{e.preventDefault();close()});
+$('#cat').innerHTML='<option value="">كل الأقسام</option>'+CATS.map(c=>`<option>${c}</option>`).join('');
+['#q','#cat','#st','#from','#to'].forEach(s=>$(s).addEventListener('input',()=>{limit=40;render()}));
+$('#login').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;
+  try{const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+    if(error){if(/invalid login/i.test(error.message))toast('البريد أو كلمة المرور غير صحيحة',true);else throw error}else $('#pw').value=''}
+  catch(err){fail('تعذر تسجيل الدخول',err)}b.disabled=false};
 addEventListener('offline',()=>toast('انقطع الاتصال بالإنترنت',true));
 addEventListener('online',()=>{toast('عاد الاتصال');load()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb){load();loadLogs()}});
-if(sb)sb.auth.onAuthStateChange((ev,session)=>{
-  const id=user?.id;user=session?.user||null;
-  if(ev==='INITIAL_SESSION'||id!==user?.id){if(!user){logs=[];$('#dlg').close()}render();setTimeout(load)}
-});
-render();if(!sb)load();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user&&!$('#dlg').open)load()});
+const theme=store.get('jard-theme');if(theme)document.documentElement.dataset.theme=theme;
+if(sb)sb.auth.onAuthStateChange((ev,s)=>{const id=user?.id;user=s?.user||null;
+  if(id===user?.id&&ev!=='INITIAL_SESSION')return;
+  seq++;rows=[];pend=[];logs=[];role='viewer';tab='items';view='all';dirty=false;$('#dlg').close();$('#report').innerHTML='';notice('');render();setTimeout(load)});
+else notice('تعذر تحميل مكتبة Supabase. تأكد من الإنترنت ثم أعد تحميل الصفحة.');
+render();
 </script>
 </body>
 </html>
